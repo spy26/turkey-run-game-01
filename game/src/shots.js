@@ -7,6 +7,11 @@
 const Shots = {
   apply(game, n) {
     const G = game;
+    // The help bar sits below the 1280x720 canvas, so in a 1280x720
+    // viewport capture its top sliver clips at the bottom edge. Hide it
+    // for staged shots only — normal play (?shot= absent) is untouched.
+    const hint = document.getElementById('hint');
+    if (hint) hint.style.display = 'none';
     if (n === 1) {
       G.state = 'title';
       G.best = Math.max(G.best, 842);
@@ -20,12 +25,17 @@ const Shots = {
       G.cornCount = 6;
       G.cornPoints = 150;
       G.hearts = 3;
-      G.farmerGap = 0.18;
+      G.farmerGap = 0.55; // farmer clearly in frame at the left edge
       G.time = 6.4;
       G.runPhase = 0.35;
-      G.turkeyY = CFG.GROUND_Y;
-      G.turkeyVY = -260; // mid-jump over a fence, corn arc above
+      G.turkeyY = CFG.GROUND_Y - 110; // mid-jump, clearing the hay bale
+      G.turkeyVY = -260;
       G.slideT = 0;
+      // Stage a hay bale right ahead of the turkey (the generated
+      // fence at this distance sits at the far right edge, off-frame).
+      G.level.obstacles.push({
+        x: Math.round(G.scrollX + 640), type: 'hay', w: 92, h: 96,
+      });
     } else if (n === 3) {
       G.state = 'playing';
       G.distanceM = 1180;
